@@ -3079,6 +3079,7 @@ def sync_echoleads_bookings(
                 continue
 
         # Prevent duplicate appointments
+        existing = None
         if agent.type == "inbound":
             dt = parser.parse(booking["start_date"])
             appointment_at = dt.astimezone(dt_timezone.utc)
@@ -3101,8 +3102,8 @@ def sync_echoleads_bookings(
                 .first()
             )
 
-            if existing:
-                continue
+        if existing:
+            continue
 
         if agent.type == "inbound":
             name = booking.get("full_name") or "Unknown"
