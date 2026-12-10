@@ -1998,7 +1998,9 @@ async def trigger_workflow_from_call(db, workflow_id, call_log, call):
     if call.get("source") in ["rescheduled_call", "reschedule_call"]:
         return
 
-    call_status, outcome = await get_call_result(call)
+    call_status, outcome = await get_call_result(
+        call, db=db, organization_id=call_log.organization_id
+    )
 
     # Get initial step
     initial_step = (
@@ -2131,7 +2133,7 @@ async def trigger_workflow_from_call(db, workflow_id, call_log, call):
 async def continue_workflow_from_call(
     db, execution: WorkflowExecution, call_log: CallLog, call: dict
 ):
-    call_status, outcome = await get_call_result(call)
+    call_status, outcome = await get_call_result(call, db, call_log.organization_id)
 
     logger.info(f"workflow : {execution.id} continue with status : {call_status}")
 
