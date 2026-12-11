@@ -1999,7 +1999,10 @@ async def trigger_workflow_from_call(db, workflow_id, call_log, call):
         return
 
     call_status, outcome = await get_call_result(
-        call, db=db, organization_id=call_log.organization_id
+        call,
+        db=db,
+        organization_id=call_log.organization_id,
+        campaign_id=call_log.campaign_id,
     )
 
     # Get initial step
@@ -2133,7 +2136,9 @@ async def trigger_workflow_from_call(db, workflow_id, call_log, call):
 async def continue_workflow_from_call(
     db, execution: WorkflowExecution, call_log: CallLog, call: dict
 ):
-    call_status, outcome = await get_call_result(call, db, call_log.organization_id)
+    call_status, outcome = await get_call_result(
+        call, db, call_log.organization_id, campaign_id=call_log.campaign_id
+    )
 
     logger.info(f"workflow : {execution.id} continue with status : {call_status}")
 
@@ -2510,9 +2515,7 @@ def reschedule_contact(db, campaign_id, contact_id, scheduled_at):
 
 
 async def get_call_result(
-    call,
-    db: Session,
-    organization_id: int,
+    call, db: Session, organization_id: int, campaign_id: Optional[int] = None
 ):
     import json
     from app.services.conversation_outcome_service import (
@@ -2561,7 +2564,8 @@ async def get_call_result(
     # Resolve campaign
     # ---------------------------------------------------------
 
-    campaign_id = call.get("campaign_id")
+    if campaign_id is None:
+        campaign_id = call.get("campaign_id")
 
     if not campaign_id:
         return call_status, "negative"
