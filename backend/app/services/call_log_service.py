@@ -2523,7 +2523,14 @@ async def get_call_result(
     transcript = call.get("transcript")
     has_transcript = transcript is not None and str(transcript).strip() != ""
 
-    if has_transcript and int(call.get("duration") or 0) > 0:
+    duration = call.get("duration") or 0
+
+    try:
+        duration = float(duration)
+    except (ValueError, TypeError):
+        duration = 0
+
+    if has_transcript and duration > 0:
         call_status = "connected"
     else:
         call_status = "not_connected"
